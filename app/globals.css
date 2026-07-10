@@ -12,20 +12,7 @@
   --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --animate-float: float 14s ease-in-out infinite;
   --animate-pulse-soft: pulse-soft 3.5s ease-in-out infinite;
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0) translateX(0);
-      opacity: 0.35;
-    }
-    50% {
-      transform: translateY(-46px) translateX(18px);
-      opacity: 0.9;
-    }
-  }
   @keyframes pulse-soft {
     0%,
     100% {

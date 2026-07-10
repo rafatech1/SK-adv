@@ -11,12 +11,10 @@ import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import Particles from "@/components/Particles";
 
 export default function HomePage() {
   return (
     <>
-      <Particles />
       <Navbar />
       <main className="relative z-10">
         <Hero />
