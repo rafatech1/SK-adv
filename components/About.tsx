@@ -65,6 +65,7 @@ export default function About() {
                 width={1280}
                 height={853}
                 quality={90}
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 className="aspect-[4/5] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
               />
               <div
