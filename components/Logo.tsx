@@ -1,37 +1,32 @@
 import Image from "next/image";
 
 /**
- * Official Samia Karininy Advocacia brand mark: the SK monogram
- * (transparent PNG) paired with the wordmark. Shared by the navbar
- * and the footer, scaled up for "lg".
+ * Samia Karininy Advocacia wordmark: SK monogram, italic serif name and a
+ * small tracked-caps line, after the editorial header of the new design.
  */
-export default function Logo({
-  size = "md",
-}: {
-  size?: "md" | "lg";
-}) {
+export default function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   const isLg = size === "lg";
   return (
     <span className="flex items-center gap-3">
       <Image
         src="/logo-mark.png"
-        alt="Samia Karininy Advocacia"
+        alt=""
         width={329}
         height={245}
         priority={!isLg}
-        className={isLg ? "h-16 w-auto" : "h-11 w-auto"}
+        className={`w-auto grayscale ${isLg ? "h-12" : "h-8"}`}
       />
-      <span className="flex flex-col" aria-hidden>
+      <span className="flex flex-col leading-none">
         <span
-          className={`font-semibold uppercase leading-tight tracking-[0.14em] text-white ${
-            isLg ? "text-lg" : "hidden text-sm sm:block"
-          }`}
+          className={`font-serif italic text-gold ${isLg ? "text-3xl" : "text-[1.45rem]"}`}
         >
           Samia Karininy
         </span>
         <span
-          className={`border-t border-accent/50 pt-0.5 font-semibold uppercase tracking-[0.42em] text-accent ${
-            isLg ? "mt-1 text-xs" : "mt-0.5 hidden text-[9px] sm:block"
+          className={`mt-1 uppercase text-muted ${
+            isLg
+              ? "text-[11px] tracking-[0.34em]"
+              : "text-[9px] tracking-[0.3em]"
           }`}
         >
           Advocacia

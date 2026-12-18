@@ -8,6 +8,19 @@ export const site = {
   address: "Av. Paulista, 1000 — Sala 101, Bela Vista, São Paulo/SP",
   instagram: "https://www.instagram.com/samiakarininy.adv",
   linkedin: "https://www.linkedin.com/in/samiakarininy-adv",
+  /**
+   * Foto da advogada SEM fundo (PNG transparente) em /public. Enquanto for
+   * null, o hero usa a foto original com as bordas esfumadas.
+   * Ex.: portraitCutout: "/advogada-recorte.png",
+   */
+  portraitCutout: null as string | null,
+  /** Mostra a foto da advogada no topo da página (false = só a estátua). */
+  heroPortrait: false,
+  /**
+   * Imagem (PNG sem fundo) da estátua no topo, no lugar do desenho.
+   * null = usa a estátua desenhada.
+   */
+  statueImage: "/estatua.png" as string | null,
   mapsEmbed:
     "https://www.google.com/maps?q=Av.+Paulista,+1000,+S%C3%A3o+Paulo,+SP&output=embed",
 };

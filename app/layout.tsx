@@ -1,11 +1,18 @@
-﻿import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import type { Metadata } from "next";
+import { Anton, Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-const sora = Sora({
-  variable: "--font-sora",
+const anton = Anton({
+  variable: "--font-anton",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: "400",
+});
+
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const inter = Inter({
@@ -122,9 +129,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html
+      lang="pt-BR"
+      className={`${anton.variable} ${instrument.variable} ${inter.variable}`}
+    >
       <body
-        className={`${sora.variable} ${inter.variable} antialiased`}
+        className="grain antialiased"
       >
         <script
           type="application/ld+json"

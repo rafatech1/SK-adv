@@ -13,7 +13,7 @@ export default function TermosPage() {
     <main className="mx-auto max-w-3xl px-5 py-24 md:px-8">
       <Link
         href="/"
-        className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
+        className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline"
       >
         <ArrowLeft size={16} aria-hidden /> Voltar ao início
       </Link>

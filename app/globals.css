@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a0a;
-  --color-graphite: #17181b;
-  --color-accent: #c9cfd6;
-  --color-accent-deep: #9aa1ab;
-  --color-mist: #f5f5f5;
-  /* Warm ivory replaces pure white for a softer, luxurious read */
-  --color-white: #f4f1ea;
+  --color-ink: #0b0b0c;
+  --color-graphite: #141416;
+  --color-paper: #f2f0eb;
+  --color-accent: #f2f0eb;
+  --color-accent-deep: #a7a49d;
+  --color-muted: #8d8b86;
+  --color-gold: #c6a15b;
+  --color-gold-soft: #e0c48c;
 
-  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), "Impact", ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --animate-pulse-soft: pulse-soft 3.5s ease-in-out infinite;
@@ -43,68 +45,99 @@ html {
 
 body {
   background-color: var(--color-ink);
-  color: #fff;
+  color: var(--color-paper);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: #0a0a0a;
+  background: var(--color-gold);
+  color: var(--color-ink);
 }
 
-/* Glassmorphism surface */
-.glass {
-  background: rgb(255 255 255 / 0.05);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Film grain over the whole page — the "fosco com grão" texture */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
 }
 
-/* Premium card shadow */
-.shadow-premium {
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.5),
-    0 12px 40px -8px rgb(0 0 0 / 0.6);
+/* Static grain texture for local frosted areas */
+.noise {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-.shadow-glow {
-  box-shadow: 0 0 60px -12px rgb(201 207 214 / 0.4);
+/* Eyebrow: small tracked caps with a leading rule */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.eyebrow::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: var(--color-gold);
 }
 
-/* Metallic platinum text, used by the logo monogram and highlights */
-.text-metallic {
-  background: linear-gradient(
-    160deg,
-    #ffffff 0%,
-    #e8ebef 22%,
-    #b9bfc8 48%,
-    #878e99 72%,
-    #dfe3e8 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Primary button: solid paper, square, chevron nudges on hover */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 600;
+  border-radius: 2px;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.btn-primary:hover {
+  background: var(--color-gold-soft);
+}
+.btn-primary svg,
+.btn-ghost svg {
+  transition: transform 0.25s ease;
+}
+.btn-primary:hover svg,
+.btn-ghost:hover svg {
+  transform: translateX(3px);
 }
 
-/* Brushed-metal call-to-action surface */
-.btn-metal {
-  background: linear-gradient(
-    165deg,
-    #f7f8fa 0%,
-    #dfe3e8 38%,
-    #b4bac3 72%,
-    #e9ecf0 100%
-  );
-  color: #0a0a0a;
-  transition:
-    filter 0.3s ease,
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+/* Ghost button: hairline outline */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid rgb(242 240 235 / 0.28);
+  color: var(--color-paper);
+  font-weight: 500;
+  border-radius: 2px;
+  transition: border-color 0.25s ease, background 0.25s ease;
 }
-.btn-metal:hover {
-  filter: brightness(1.06);
+.btn-ghost:hover {
+  border-color: var(--color-gold);
+  background: rgb(198 161 91 / 0.08);
 }
 
 /* Thin elegant scrollbar */
@@ -112,12 +145,11 @@ body {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
   background: #2a2a2a;
-  border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent-deep);
+  background: var(--color-gold);
 }

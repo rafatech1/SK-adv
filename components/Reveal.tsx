@@ -6,10 +6,11 @@ import type { ReactNode } from "react";
 const ease: [number, number, number, number] = [0.21, 0.47, 0.32, 0.98];
 
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 36 },
+  hidden: { opacity: 0, y: 32, filter: "blur(10px)" },
   visible: (delay: number = 0) => ({
     opacity: 1,
     y: 0,
+    filter: "blur(0px)",
     transition: { duration: 0.8, delay, ease },
   }),
 };
@@ -40,35 +41,46 @@ export default function Reveal({
   );
 }
 
+/**
+ * Editorial section header: numbered eyebrow, giant condensed title with an
+ * optional italic-serif tail, and a short lead paragraph on the right.
+ */
 export function SectionHeading({
+  index,
   eyebrow,
   title,
+  italic,
   subtitle,
-  align = "center",
 }: {
+  index: string;
   eyebrow: string;
   title: string;
+  italic?: string;
   subtitle?: string;
-  align?: "center" | "left";
 }) {
-  const alignCls =
-    align === "center" ? "text-center items-center" : "text-left items-start";
   return (
-    <div className={`flex flex-col gap-4 ${alignCls} mb-14 md:mb-20`}>
-      <Reveal>
-        <span className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-          {eyebrow}
-        </span>
-      </Reveal>
-      <Reveal delay={0.08}>
-        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-white md:text-5xl">
-          {title}
-        </h2>
-      </Reveal>
+    <div className="mb-14 grid gap-6 border-t border-paper/10 pt-8 md:mb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-16">
+      <div>
+        <Reveal>
+          <span className="eyebrow">
+            <span className="text-gold">{index}</span> {eyebrow}
+          </span>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <h2 className="mt-5 font-serif text-5xl leading-[0.98] text-paper md:text-7xl">
+            {title}
+            {italic ? (
+              <>
+                <br />
+                <span className="italic text-gold">{italic}</span>
+              </>
+            ) : null}
+          </h2>
+        </Reveal>
+      </div>
       {subtitle ? (
         <Reveal delay={0.16}>
-          <p className="max-w-2xl text-base leading-relaxed text-white/60 md:text-lg">
+          <p className="max-w-md text-base leading-relaxed text-paper/55">
             {subtitle}
           </p>
         </Reveal>

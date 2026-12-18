@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
-import { SectionHeading } from "./Reveal";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Reveal from "./Reveal";
 
 const testimonials = [
   {
@@ -43,117 +43,87 @@ export default function Testimonials() {
   }, []);
 
   useEffect(() => {
-    const t = setInterval(() => go(1), 7000);
+    const t = setInterval(() => go(1), 8000);
     return () => clearInterval(t);
   }, [go]);
 
   const t = testimonials[index];
 
   return (
-    <section id="depoimentos" className="relative overflow-hidden py-24 md:py-32">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-0 top-1/3 h-[400px] w-[400px] rounded-full bg-accent/8 blur-[160px]"
-      />
-      <div className="mx-auto max-w-4xl px-5 md:px-8">
-        <SectionHeading
-          eyebrow="Depoimentos"
-          title="O que dizem nossos clientes"
-        />
+    <section id="depoimentos" className="relative py-24 md:py-32">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+        <div className="grid gap-10 border-t border-paper/10 pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16">
+          <Reveal>
+            <span className="eyebrow">
+              <span className="text-paper/80">05</span> Depoimentos
+            </span>
+            <p
+              className="mt-6 font-display text-[9rem] leading-[0.7] text-paper/15"
+              aria-hidden
+            >
+              “
+            </p>
+          </Reveal>
 
-        <div className="relative">
-          <Quote
-            aria-hidden
-            size={72}
-            className="absolute -top-8 left-0 text-accent/15"
-          />
-          <div className="glass relative min-h-[300px] overflow-hidden rounded-3xl p-8 shadow-premium md:min-h-[260px] md:p-12">
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.figure
-                key={index}
-                custom={direction}
-                initial={{ opacity: 0, x: direction * 60 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: direction * -60 }}
-                transition={{ duration: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }}
-              >
-                <div
-                  className="mb-5 flex gap-1"
-                  role="img"
-                  aria-label="Avaliação de 5 estrelas"
+          <div>
+            <div className="min-h-[300px] md:min-h-[230px]">
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.figure
+                  key={index}
+                  initial={{ opacity: 0, x: direction * 40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: direction * -40 }}
+                  transition={{ duration: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }}
                 >
-                  {Array.from({ length: 5 }).map((_, s) => (
-                    <Star
-                      key={s}
-                      size={18}
-                      className="fill-accent text-accent"
-                      aria-hidden
-                    />
-                  ))}
-                </div>
-                <blockquote className="text-lg leading-relaxed text-white/85 md:text-xl">
-                  “{t.text}”
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-4">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/15 font-display font-bold text-accent">
-                    {t.name.charAt(0)}
-                  </span>
-                  <span>
-                    <span className="block font-semibold text-white">
+                  <blockquote className="font-serif text-3xl leading-[1.2] text-paper md:text-[2.6rem]">
+                    {t.text}
+                  </blockquote>
+                  <figcaption className="mt-8 flex items-center gap-4">
+                    <span className="h-px w-10 bg-paper/40" aria-hidden />
+                    <span className="font-display text-lg uppercase tracking-wider text-paper">
                       {t.name}
                     </span>
-                    <span className="block text-sm text-white/50">
+                    <span className="text-xs uppercase tracking-[0.2em] text-muted">
                       {t.area}
                     </span>
-                  </span>
-                </figcaption>
-              </motion.figure>
-            </AnimatePresence>
-          </div>
+                  </figcaption>
+                </motion.figure>
+              </AnimatePresence>
+            </div>
 
-          <div className="mt-7 flex items-center justify-between">
-            <div className="flex gap-2">
-              {testimonials.map((_, i) => (
+            <div className="mt-10 flex items-center justify-between border-t border-paper/10 pt-6">
+              <p className="font-serif text-lg italic text-paper/60">
+                {String(index + 1).padStart(2, "0")}
+                <span className="text-paper/30">
+                  {" "}
+                  / {String(testimonials.length).padStart(2, "0")}
+                </span>
+              </p>
+              <div className="flex gap-2">
                 <button
-                  key={i}
                   type="button"
-                  aria-label={`Ver depoimento ${i + 1}`}
-                  aria-current={i === index}
-                  onClick={() => {
-                    setDirection(i > index ? 1 : -1);
-                    setIndex(i);
-                  }}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === index ? "w-8 bg-accent" : "w-2 bg-white/20"
-                  }`}
-                />
-              ))}
+                  onClick={() => go(-1)}
+                  aria-label="Depoimento anterior"
+                  className="btn-ghost h-11 w-11"
+                >
+                  <ChevronLeft size={18} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  aria-label="Próximo depoimento"
+                  className="btn-ghost h-11 w-11"
+                >
+                  <ChevronRight size={18} aria-hidden />
+                </button>
+              </div>
             </div>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                aria-label="Depoimento anterior"
-                className="flex h-11 w-11 items-center justify-center rounded-full glass text-white/70 transition-all hover:border-accent/50 hover:text-accent"
-              >
-                <ChevronLeft size={20} aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => go(1)}
-                aria-label="Próximo depoimento"
-                className="flex h-11 w-11 items-center justify-center rounded-full glass text-white/70 transition-all hover:border-accent/50 hover:text-accent"
-              >
-                <ChevronRight size={20} aria-hidden />
-              </button>
-            </div>
+            <p className="mt-6 text-xs text-paper/35">
+              Depoimentos ilustrativos. Identidades preservadas por sigilo
+              profissional.
+            </p>
           </div>
         </div>
-
-        <p className="mt-6 text-center text-xs text-white/35">
-          Depoimentos ilustrativos. Identidades preservadas por sigilo
-          profissional.
-        </p>
       </div>
     </section>
   );

@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import {
-  MapPin,
-  Mail,
-  Phone,
-  MessageCircle,
-  Send,
-  CheckCircle2,
-} from "lucide-react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import Reveal, { SectionHeading } from "./Reveal";
 import { site, whatsappLink } from "@/lib/site";
 
@@ -18,23 +11,45 @@ type Errors = Partial<Record<keyof FormData, string>>;
 
 function validate(data: FormData): Errors {
   const errors: Errors = {};
-  if (data.name.trim().length < 3) {
-    errors.name = "Informe seu nome completo.";
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+  if (data.name.trim().length < 3) errors.name = "Informe seu nome completo.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
     errors.email = "Informe um e-mail válido.";
-  }
-  if (data.phone.replace(/\D/g, "").length < 10) {
+  if (data.phone.replace(/\D/g, "").length < 10)
     errors.phone = "Informe um telefone com DDD.";
-  }
-  if (data.message.trim().length < 10) {
+  if (data.message.trim().length < 10)
     errors.message = "Descreva brevemente seu caso (mínimo 10 caracteres).";
-  }
   return errors;
 }
 
 const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-white/30 outline-none transition-colors focus:border-accent/70 focus:bg-white/8";
+  "w-full border-0 border-b border-paper/20 bg-transparent px-0 py-3 text-base text-paper placeholder:text-paper/25 outline-none transition-colors focus:border-paper";
+const labelCls = "block text-[11px] uppercase tracking-[0.22em] text-muted";
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelCls}>
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p role="alert" className="mt-1.5 text-xs text-[#e8a39a]">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function Contact() {
   const [data, setData] = useState<FormData>({
@@ -61,65 +76,68 @@ export default function Contact() {
     setSent(true);
   }
 
+  const info = [
+    {
+      label: "WhatsApp / Telefone",
+      value: site.phone,
+      href: `tel:+${site.phoneRaw}`,
+    },
+    { label: "E-mail", value: site.email, href: `mailto:${site.email}` },
+    { label: "Endereço", value: site.address },
+    {
+      label: "Atendimento",
+      value: "Seg. a sex., 9h às 18h · Urgências criminais 24h",
+    },
+  ];
+
   return (
-    <section id="contato" className="relative overflow-hidden py-24 md:py-32">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[700px] -translate-x-1/2 rounded-full bg-accent/10 blur-[180px]"
-      />
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
+    <section
+      id="contato"
+      className="relative border-t border-paper/10 bg-graphite py-24 md:py-32"
+    >
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
         <SectionHeading
+          index="08"
           eyebrow="Contato"
-          title="Converse Agora com uma Advogada"
+          title="Fale agora"
+          italic="com a advogada."
           subtitle="Dê o primeiro passo para resolver sua questão jurídica. Atendimento presencial e online em todo o Brasil."
         />
 
-        <Reveal className="mx-auto mb-14 flex max-w-xl justify-center">
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-8 py-5 text-lg font-bold text-white shadow-premium transition-all hover:scale-[1.02] hover:brightness-110 active:scale-95"
-          >
-            <MessageCircle size={26} aria-hidden />
-            Falar no WhatsApp Agora
-          </a>
-        </Reveal>
-
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="grid gap-16 lg:grid-cols-2 lg:gap-20">
           {/* Form */}
-          <Reveal className="glass rounded-3xl p-7 shadow-premium md:p-9">
+          <Reveal>
             {sent ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex h-full min-h-[380px] flex-col items-center justify-center gap-4 text-center"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex min-h-[380px] flex-col justify-center gap-4"
               >
-                <CheckCircle2 size={56} className="text-accent" aria-hidden />
-                <h3 className="font-display text-2xl font-bold text-white">
-                  Mensagem preparada!
+                <h3 className="font-display text-5xl uppercase text-paper">
+                  Mensagem preparada.
                 </h3>
-                <p className="max-w-sm text-white/60">
+                <p className="max-w-sm text-paper/60">
                   Sua mensagem foi aberta no WhatsApp. É só enviar e
                   retornaremos o mais breve possível.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSent(false)}
-                  className="mt-2 text-sm font-semibold text-accent hover:underline"
+                  className="self-start font-serif text-lg italic text-paper underline underline-offset-4"
                 >
                   Enviar outra mensagem
                 </button>
               </motion.div>
             ) : (
-              <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-                <h3 className="font-display text-xl font-bold text-white">
+              <form
+                onSubmit={onSubmit}
+                noValidate
+                className="flex flex-col gap-8"
+              >
+                <h3 className="font-serif text-3xl italic text-paper">
                   Conte-nos sobre o seu caso
                 </h3>
-                <div>
-                  <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-white/70">
-                    Nome completo
-                  </label>
+                <Field id="name" label="Nome completo" error={errors.name}>
                   <input
                     id="name"
                     type="text"
@@ -130,17 +148,9 @@ export default function Contact() {
                     aria-invalid={!!errors.name}
                     className={inputCls}
                   />
-                  {errors.name && (
-                    <p role="alert" className="mt-1.5 text-xs text-accent">
-                      {errors.name}
-                    </p>
-                  )}
-                </div>
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-white/70">
-                      E-mail
-                    </label>
+                </Field>
+                <div className="grid gap-8 sm:grid-cols-2">
+                  <Field id="email" label="E-mail" error={errors.email}>
                     <input
                       id="email"
                       type="email"
@@ -151,16 +161,12 @@ export default function Contact() {
                       aria-invalid={!!errors.email}
                       className={inputCls}
                     />
-                    {errors.email && (
-                      <p role="alert" className="mt-1.5 text-xs text-accent">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-white/70">
-                      Telefone / WhatsApp
-                    </label>
+                  </Field>
+                  <Field
+                    id="phone"
+                    label="Telefone / WhatsApp"
+                    error={errors.phone}
+                  >
                     <input
                       id="phone"
                       type="tel"
@@ -171,40 +177,33 @@ export default function Contact() {
                       aria-invalid={!!errors.phone}
                       className={inputCls}
                     />
-                    {errors.phone && (
-                      <p role="alert" className="mt-1.5 text-xs text-accent">
-                        {errors.phone}
-                      </p>
-                    )}
-                  </div>
+                  </Field>
                 </div>
-                <div>
-                  <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-white/70">
-                    Descreva brevemente seu caso
-                  </label>
+                <Field
+                  id="message"
+                  label="Descreva brevemente seu caso"
+                  error={errors.message}
+                >
                   <textarea
                     id="message"
-                    rows={5}
+                    rows={4}
                     placeholder="Ex.: Preciso de orientação sobre..."
                     value={data.message}
                     onChange={(e) => set("message", e.target.value)}
                     aria-invalid={!!errors.message}
                     className={`${inputCls} resize-none`}
                   />
-                  {errors.message && (
-                    <p role="alert" className="mt-1.5 text-xs text-accent">
-                      {errors.message}
-                    </p>
-                  )}
+                </Field>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="submit"
+                    className="btn-primary px-7 py-4 text-sm"
+                  >
+                    Enviar pelo WhatsApp
+                    <ChevronRight size={16} aria-hidden />
+                  </button>
                 </div>
-                <button
-                  type="submit"
-                  className="btn-metal inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 text-base font-semibold shadow-glow hover:scale-[1.02] active:scale-95"
-                >
-                  <Send size={18} aria-hidden />
-                  Enviar pelo WhatsApp
-                </button>
-                <p className="text-xs leading-relaxed text-white/35">
+                <p className="text-xs leading-relaxed text-paper/35">
                   Ao enviar, você concorda com o tratamento dos seus dados nos
                   termos da nossa Política de Privacidade e da LGPD. Suas
                   informações são protegidas por sigilo profissional.
@@ -214,43 +213,60 @@ export default function Contact() {
           </Reveal>
 
           {/* Info + map */}
-          <div className="flex flex-col gap-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Reveal delay={0.1} className="glass rounded-2xl p-6">
-                <Phone size={22} className="mb-3 text-accent" aria-hidden />
-                <p className="text-sm font-semibold text-white">Telefone</p>
-                <a
-                  href={`tel:+${site.phoneRaw}`}
-                  className="mt-1 block text-sm text-white/60 hover:text-accent"
-                >
-                  {site.phone}
-                </a>
-              </Reveal>
-              <Reveal delay={0.16} className="glass rounded-2xl p-6">
-                <Mail size={22} className="mb-3 text-accent" aria-hidden />
-                <p className="text-sm font-semibold text-white">E-mail</p>
-                <a
-                  href={`mailto:${site.email}`}
-                  className="mt-1 block break-all text-sm text-white/60 hover:text-accent"
-                >
-                  {site.email}
-                </a>
-              </Reveal>
-            </div>
-            <Reveal delay={0.2} className="glass rounded-2xl p-6">
-              <MapPin size={22} className="mb-3 text-accent" aria-hidden />
-              <p className="text-sm font-semibold text-white">Endereço</p>
-              <p className="mt-1 text-sm text-white/60">{site.address}</p>
+          <div>
+            <Reveal>
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mb-10 flex items-center justify-between border border-paper/20 px-6 py-5 transition-colors hover:bg-paper hover:text-ink"
+              >
+                <span className="flex items-center gap-3 font-display text-2xl uppercase tracking-wide">
+                  <MessageCircle size={22} aria-hidden />
+                  Falar no WhatsApp agora
+                </span>
+                <ChevronRight
+                  size={20}
+                  aria-hidden
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </a>
             </Reveal>
-            <Reveal delay={0.25} className="overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+            <dl className="border-t border-paper/15">
+              {info.map((i, n) => (
+                <Reveal
+                  key={i.label}
+                  delay={n * 0.06}
+                  className="grid gap-1 border-b border-paper/15 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6"
+                >
+                  <dt className={labelCls}>{i.label}</dt>
+                  <dd className="break-words text-paper/80">
+                    {i.href ? (
+                      <a
+                        href={i.href}
+                        className="hover:text-paper hover:underline"
+                      >
+                        {i.value}
+                      </a>
+                    ) : (
+                      i.value
+                    )}
+                  </dd>
+                </Reveal>
+              ))}
+            </dl>
+            <Reveal
+              delay={0.2}
+              className="mt-8 overflow-hidden border border-paper/10"
+            >
               <iframe
                 src={site.mapsEmbed}
                 title="Localização do escritório no Google Maps"
                 width="100%"
-                height="280"
+                height="260"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="block w-full grayscale-[35%] contrast-[1.05]"
+                className="block w-full grayscale invert-[0.92] contrast-[0.9]"
               />
             </Reveal>
           </div>

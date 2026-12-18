@@ -37,74 +37,71 @@ function Item({ q, a, index }: { q: string; a: string; index: number }) {
   const [open, setOpen] = useState(false);
   const panelId = `faq-panel-${index}`;
   return (
-    <Reveal delay={index * 0.06}>
-      <div
-        className={`glass overflow-hidden rounded-2xl transition-colors duration-300 ${
-          open ? "border-accent/40" : ""
-        }`}
+    <div className="border-b border-paper/15">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-start gap-4 py-7 text-left"
       >
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+        <span className="pt-1 font-serif text-lg italic text-gold/80">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="font-display text-2xl uppercase leading-tight tracking-wide text-paper/90 transition-colors group-hover:text-paper md:text-3xl">
+          {q}
+        </span>
+        <motion.span
+          animate={{ rotate: open ? 45 : 0 }}
+          transition={{ duration: 0.3 }}
+          className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center border border-paper/25 text-paper"
         >
-          <span className="font-display text-base font-semibold text-white md:text-lg">
-            {q}
-          </span>
-          <motion.span
-            animate={{ rotate: open ? 45 : 0 }}
-            transition={{ duration: 0.3 }}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-              open ? "bg-accent text-ink" : "bg-white/8 text-accent"
-            }`}
+          <Plus size={16} aria-hidden />
+        </motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="overflow-hidden"
           >
-            <Plus size={18} aria-hidden />
-          </motion.span>
-        </button>
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              id={panelId}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease: "easeInOut" }}
-              className="overflow-hidden"
-            >
-              <p className="px-6 pb-6 text-sm leading-relaxed text-white/60 md:text-base">
-                {a}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </Reveal>
+            <p className="max-w-3xl pb-8 pl-14 leading-relaxed text-paper/60">
+              {a}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 export default function FAQ() {
   return (
-    <section id="faq" className="relative py-24 md:py-32">
-      <div className="mx-auto max-w-3xl px-5 md:px-8">
+    <section id="duvidas" className="relative py-24 md:py-32">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
         <SectionHeading
-          eyebrow="Dúvidas Frequentes"
-          title="Perguntas comuns antes de contratar"
+          index="07"
+          eyebrow="Dúvidas"
+          title="O que todo mundo"
+          italic="pergunta primeiro."
         />
-        <div className="flex flex-col gap-4">
+        <div className="border-t border-paper/15">
           {faqs.map((f, i) => (
             <Item key={f.q} q={f.q} a={f.a} index={i} />
           ))}
         </div>
-        <Reveal delay={0.2} className="mt-10 text-center">
-          <p className="text-white/55">
+        <Reveal delay={0.1} className="mt-10">
+          <p className="text-paper/55">
             Não encontrou sua dúvida?{" "}
             <a
               href={whatsappLink("Olá! Tenho uma dúvida jurídica.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-accent underline-offset-4 hover:underline"
+              className="font-serif text-lg italic text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
             >
               Pergunte diretamente no WhatsApp
             </a>

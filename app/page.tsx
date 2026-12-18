@@ -1,6 +1,8 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import Statement from "@/components/Statement";
 import TrustBar from "@/components/TrustBar";
+import HowItWorks from "@/components/HowItWorks";
 import About from "@/components/About";
 import PracticeAreas from "@/components/PracticeAreas";
 import WhyChooseUs from "@/components/WhyChooseUs";
@@ -18,9 +20,11 @@ export default function HomePage() {
       <Navbar />
       <main className="relative z-10">
         <Hero />
+        <Statement />
         <TrustBar />
-        <About />
+        <HowItWorks />
         <PracticeAreas />
+        <About />
         <WhyChooseUs />
         <Testimonials />
         <CaseResults />

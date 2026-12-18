@@ -1,207 +1,232 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import {
-  CalendarCheck,
-  MessageCircle,
-  ChevronDown,
-  UserCheck,
-  ShieldCheck,
-  Zap,
-  Globe,
-} from "lucide-react";
-import { whatsappLink } from "@/lib/site";
+import { useRef } from "react";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ChevronRight } from "lucide-react";
+import JusticeFigure from "./JusticeFigure";
+import ProgressiveBlur from "./ProgressiveBlur";
+import { site, whatsappLink } from "@/lib/site";
 
 const ease: [number, number, number, number] = [0.21, 0.47, 0.32, 0.98];
 
-const trustItems = [
-  { icon: UserCheck, label: "Atendimento Personalizado" },
-  { icon: ShieldCheck, label: "Ética e Transparência" },
-  { icon: Zap, label: "Resposta Ágil" },
-  { icon: Globe, label: "Atendimento Presencial e Online" },
-];
+const giant =
+  "font-display text-[19vw] leading-[0.86] tracking-tight text-paper uppercase sm:text-[16vw] lg:text-[clamp(3.5rem,7.6vw,8.5rem)]";
 
 export default function Hero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [videoBlocked, setVideoBlocked] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
 
-  // Mouse parallax — applied only to the ambient glow, never the text or video.
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 60, damping: 20 });
-  const sy = useSpring(my, { stiffness: 60, damping: 20 });
-  const glowX = useTransform(sx, [-1, 1], [-40, 40]);
-  const glowY = useTransform(sy, [-1, 1], [-30, 30]);
+  // On scroll: the statue drifts up and dissolves into haze, the portrait
+  // keeps rising out of it, the giant words part slightly.
+  const statueY = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const statueBlur = useTransform(scrollYProgress, [0, 0.7], [0, 14]);
+  const statueFilter = useTransform(statueBlur, (b) => `blur(${b}px)`);
+  const statueOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.25]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const leftX = useTransform(scrollYProgress, [0, 1], [0, -60]);
+  const rightX = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const tryPlay = video.play();
-    if (tryPlay !== undefined) {
-      tryPlay.catch(() => setVideoBlocked(true));
-    }
-  }, []);
-
-  function onMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const { innerWidth, innerHeight } = window;
-    mx.set((e.clientX / innerWidth) * 2 - 1);
-    my.set((e.clientY / innerHeight) * 2 - 1);
-  }
+  const cutout = site.portraitCutout;
+  const showPortrait = site.heroPortrait;
+  const statueImage = showPortrait ? null : site.statueImage;
 
   return (
     <section
+      ref={ref}
       id="inicio"
-      onMouseMove={onMouseMove}
-      className="relative flex h-svh min-h-[640px] w-full items-center overflow-hidden"
+      className="relative flex min-h-svh w-full flex-col overflow-hidden pt-24"
     >
-      {/* Video background */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.6, ease: "easeOut" }}
-        className="absolute inset-0"
-      >
-        {videoBlocked ? (
+      {statueImage ? (
+        /* Lady Justice as a photographed statue, with a warm glow behind */
+        <motion.div
+          style={{ y: statueY, opacity: statueOpacity }}
+          className="pointer-events-none absolute left-1/2 top-20 h-[54svh] -translate-x-1/2 lg:top-24 lg:h-[calc(100svh_-_96px)]"
+        >
           <div
-            role="img"
-            aria-label="Advogada Samia Karininy em seu escritório"
-            className="h-full w-full bg-ink bg-[url('/hero-poster.jpg')] bg-cover bg-center"
-          />
-        ) : (
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/hero-poster.jpg"
             aria-hidden
-            className="h-full w-full bg-ink object-cover object-center"
-          >
-            <source src="/hero-office.webm" type="video/webm" />
-            <source src="/hero-office.mp4" type="video/mp4" />
-          </video>
-        )}
-      </motion.div>
-
-      {/* Readability gradient — subtle, preserves the real scene */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/55 to-ink/30"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent"
-      />
-
-      {/* Soft orange glow following the mouse */}
-      <motion.div
-        aria-hidden
-        style={{ x: glowX, y: glowY }}
-        className="pointer-events-none absolute -left-40 top-1/4 h-[480px] w-[480px] rounded-full bg-accent/15 blur-[140px]"
-      />
-
-      {/* Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-8">
-        <div className="max-w-2xl">
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-accent"
-          >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-            Advocacia Previdenciária e Criminal
-          </motion.p>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.45, ease }}
-            className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl"
-          >
-            Seu Direito Merece{" "}
-            <span className="text-metallic">Uma Defesa Forte.</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 34 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.65, ease }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg"
-          >
-            Atendimento jurídico estratégico, transparente e personalizado para
-            proteger seus direitos com segurança e agilidade.
-          </motion.p>
-
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-            <motion.a
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.85, ease }}
-              href="#contato"
-              className="btn-metal inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 text-base font-semibold shadow-glow hover:scale-[1.03] active:scale-95"
+            className="absolute left-1/2 top-[30%] h-[70%] w-[160%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(198_161_91/0.22),transparent)] blur-2xl"
+          />
+          <motion.div style={{ filter: statueFilter }} className="h-full">
+            <motion.div
+              initial={{ opacity: 0, filter: "blur(40px)", scale: 1.06 }}
+              animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+              transition={{ duration: 2.2, ease }}
+              className="relative aspect-[746/1281] h-full [mask-image:linear-gradient(black_45%,transparent_78%)] lg:[mask-image:linear-gradient(black_78%,transparent_100%)]"
             >
-              <CalendarCheck size={20} aria-hidden />
-              Agendar Consulta
-            </motion.a>
-            <motion.a
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.95, ease }}
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full glass px-8 py-4 text-base font-semibold text-white transition-all hover:border-accent/60 hover:bg-white/10 hover:scale-[1.03] active:scale-95"
+              <Image
+                src={statueImage}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 460px, 340px"
+                className="object-contain object-bottom"
+              />
+            </motion.div>
+          </motion.div>
+        </motion.div>
+      ) : (
+        /* Lady Justice drawn: starts as a blurred glow and comes into focus */
+        <motion.div
+          style={{ y: statueY, opacity: statueOpacity }}
+          className={`pointer-events-none absolute left-1/2 top-20 w-[135%] max-w-[1000px] -translate-x-1/2 sm:w-[110%] lg:top-24 ${
+            showPortrait
+              ? "lg:w-[min(72%,calc((100svh_-_560px)_*_3.2))]"
+              : "lg:w-[min(70%,calc((100svh_-_140px)_*_1.25))]"
+          }`}
+        >
+          <motion.div style={{ filter: statueFilter }}>
+            <motion.div
+              initial={{ opacity: 0, filter: "blur(40px)", scale: 1.06 }}
+              animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+              transition={{ duration: 2.2, ease }}
             >
-              <MessageCircle size={20} aria-hidden />
-              Falar no WhatsApp
-            </motion.a>
-          </div>
+              <JusticeFigure
+                className={`h-auto w-full ${
+                  showPortrait
+                    ? ""
+                    : "[mask-image:linear-gradient(black_50%,transparent_72%)] lg:[mask-image:none]"
+                }`}
+                glow={!!cutout}
+                full={!showPortrait}
+              />
+            </motion.div>
+          </motion.div>
+          {/* The body frosts downward into grain — anchored to the statue,
+              starting below the sword hilt and the scale pans */}
+          <ProgressiveBlur
+            className={`absolute inset-x-0 -bottom-[20%] ${showPortrait ? "top-[50%]" : "top-[84%]"}`}
+            maxBlur={48}
+            grain={0}
+          />
+        </motion.div>
+      )}
 
-          <ul className="mt-11 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {trustItems.map((item, i) => (
-              <motion.li
-                key={item.label}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.55, delay: 1.15 + i * 0.12, ease }}
-                className="flex items-center gap-3 text-sm font-medium text-white/80"
+      <div className="relative z-10 mx-auto mt-auto w-full max-w-[1400px] px-5 pb-10 md:px-8 md:pb-14">
+        <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6">
+          {/* Left: name + giant word + copy */}
+          <motion.div
+            style={{ x: leftX }}
+            className="order-2 flex flex-col lg:order-1 lg:items-end lg:text-right"
+          >
+            <motion.p
+              initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.9, delay: 1.1, ease }}
+              className="font-serif text-2xl italic text-gold md:text-3xl"
+            >
+              Dra. {site.lawyer}
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 40, filter: "blur(12px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 1, delay: 1.2, ease }}
+              className={giant}
+            >
+              Advogada
+              <span className="sr-only"> previdenciária e criminal</span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 1.6 }}
+              className="mt-6 max-w-sm text-sm leading-relaxed text-paper/60 md:text-[15px]"
+            >
+              Aposentadorias, benefícios do INSS e defesa criminal. Do primeiro
+              contato à sentença, quem atende é a própria advogada.
+            </motion.p>
+          </motion.div>
+
+          {/* Center: portrait emerging from the statue — or, without the
+              portrait, an empty gap that leaves the statue's body clear */}
+          {showPortrait ? (
+            <motion.div
+              style={{ y: portraitY }}
+              className="relative z-10 order-1 mx-auto -mb-10 mt-48 w-[280px] sm:mt-64 sm:w-[340px] md:-mb-14 lg:order-2 lg:mt-0 lg:w-[360px]"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 80, filter: "blur(16px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 1.6, delay: 0.7, ease }}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-                  <item.icon size={15} strokeWidth={2.4} aria-hidden />
-                </span>
-                {item.label}
-              </motion.li>
-            ))}
-          </ul>
+                {cutout ? (
+                  <div className="relative aspect-[4/5] [mask-image:linear-gradient(to_bottom,black_70%,transparent_98%)]">
+                    <Image
+                      src={cutout}
+                      alt={`${site.lawyer}, advogada previdenciária e criminal`}
+                      fill
+                      priority
+                      quality={90}
+                      sizes="(min-width: 1024px) 360px, 340px"
+                      className="object-contain object-bottom grayscale contrast-[1.08]"
+                    />
+                  </div>
+                ) : (
+                  <div className="relative aspect-[4/5] overflow-hidden [mask-image:radial-gradient(closest-side,black_58%,transparent_100%)]">
+                    <Image
+                      src="/advogada-retrato.jpg"
+                      alt={`${site.lawyer}, advogada previdenciária e criminal`}
+                      fill
+                      priority
+                      quality={90}
+                      sizes="(min-width: 1024px) 360px, 340px"
+                      className="object-cover object-[50%_8%] grayscale contrast-[1.08]"
+                    />
+                  </div>
+                )}
+              </motion.div>
+            </motion.div>
+          ) : (
+            <div
+              aria-hidden
+              className={`order-1 h-[58vw] sm:h-[48vw] lg:order-2 lg:h-auto ${statueImage ? "lg:w-[calc((100svh_-_96px)_*_0.44)]" : "lg:w-[min(21vw,calc((100svh_-_140px)_*_0.375))]"}`}
+            />
+          )}
+
+          {/* Right: credentials + giant word + CTA */}
+          <motion.div style={{ x: rightX }} className="order-3 flex flex-col">
+            <motion.p
+              initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.9, delay: 1.1, ease }}
+              className="font-serif text-2xl italic text-paper/85 md:text-3xl"
+            >
+              {site.oab} · Previdenciário
+            </motion.p>
+            <motion.p
+              aria-hidden
+              initial={{ opacity: 0, y: 40, filter: "blur(12px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 1, delay: 1.3, ease }}
+              className={giant}
+            >
+              Criminal
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 1.7, ease }}
+              className="mt-6 flex flex-wrap items-center gap-5"
+            >
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary px-6 py-3.5 text-sm"
+              >
+                Falar com a advogada
+                <ChevronRight size={16} aria-hidden />
+              </a>
+              <p className="max-w-[10rem] text-xs leading-snug text-paper/50">
+                Urgências criminais e flagrantes, 24 horas
+              </p>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.a
-        href="#confianca"
-        aria-label="Rolar para a próxima seção"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-7 left-1/2 z-10 -translate-x-1/2"
-      >
-        <motion.span
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="flex h-11 w-11 items-center justify-center rounded-full glass text-white/70"
-        >
-          <ChevronDown size={20} aria-hidden />
-        </motion.span>
-      </motion.a>
     </section>
   );
 }

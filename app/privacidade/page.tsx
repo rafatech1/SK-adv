@@ -14,7 +14,7 @@ export default function PrivacidadePage() {
     <main className="mx-auto max-w-3xl px-5 py-24 md:px-8">
       <Link
         href="/"
-        className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
+        className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline"
       >
         <ArrowLeft size={16} aria-hidden /> Voltar ao início
       </Link>
@@ -52,7 +52,7 @@ export default function PrivacidadePage() {
           Você pode, a qualquer momento, solicitar acesso, correção,
           portabilidade ou exclusão dos seus dados, bem como revogar
           consentimentos, pelo e-mail{" "}
-          <a href={`mailto:${site.email}`} className="text-accent hover:underline">
+          <a href={`mailto:${site.email}`} className="text-gold hover:underline">
             {site.email}
           </a>
           .
